@@ -194,9 +194,39 @@ Order matters: try the free local signal before paying for a cloud call.
 
 ---
 
-## C3. Strategy C is a scope change, not a detail
+## C3. Strategy B only, for now — Strategy C stays on the roadmap
 
-**2026-11-29.** Flagged for a decision rather than absorbed silently.
+**2026-11-29, decided.** Scope for the foreseeable future is **Strategy B
+alone**: AI-assisted content creation from a personal photo library, published
+to external platforms. Strategy C — the AI-native social network — is a future
+phase on the roadmap, not current scope.
+
+**There is no Strategy A.** It was an earlier concept for a cloud photo storage
+utility and was dropped. The lettering survives only because B and C were named
+alongside it; nothing in the product refers to A.
+
+The user's framing for why this sequencing works, which is worth preserving:
+
+> Strategy B is almost like the CapCut of TikTok, while Strategy C is TikTok
+> itself.
+
+That is a real and encouraging precedent rather than an analogy of convenience.
+CapCut became a large standalone business in its own right *and* fed the network
+beside it. A creation tool does not need the network to be worth building, and
+building it first produces exactly the content a network would later need.
+
+So the practical consequence: do not build native-feed, recommendation or
+social-graph machinery now. Do avoid decisions that would make it expensive
+later — which mostly means not assuming a post's only destination is an external
+platform.
+
+One naming change is worth adopting from [VISION.md](VISION.md) regardless:
+**creator identity** is what the current schema splits across
+`ContentStrategy` and `VoiceProfile`. It is a better name for the concept and
+reads more naturally in the UI. Deferred to M4, when strategy interpretation is
+built and the identity model would otherwise be baked in as-is.
+
+### What was considered, and why it is deferred
 
 [VISION.md](VISION.md) introduces **Strategy C — an AI-native social network**
 with user-defined discovery feeds, creator identities followable independently
@@ -214,7 +244,7 @@ It also renames a concept: vision.md's **creator identity** is what the current
 schema splits across `ContentStrategy` and `VoiceProfile`. That is a better
 name, and worth adopting.
 
-Vision.md says the product "should be architected for both creation and
-discovery from the outset", while leaving the launch sequencing to validation.
-Those pull in different directions, and the difference is months of work, so it
-needs an explicit decision rather than a guess. Recorded here as open.
+Vision.md asks for the product to be "architected for both creation and
+discovery from the outset" while leaving launch sequencing to validation. Those
+pull in different directions, and the difference is months of work. The decision
+above resolves it in favour of shipping one product well.

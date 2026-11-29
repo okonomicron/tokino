@@ -58,6 +58,7 @@ See [docs/IOS_BUILD.md](docs/IOS_BUILD.md) for what needs a Mac and what does no
 
 - [Executive vision](docs/VISION.md) — where the product is going
 - [Clarifications](docs/CLARIFICATIONS.md) — amendments that supersede the brief
+- [Models](docs/MODELS.md) — which models, where they run, and who pays
 - [Product requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md) — including the privacy boundary
 - [Data model](docs/DATA_MODEL.md)

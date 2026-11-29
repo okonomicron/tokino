@@ -109,6 +109,21 @@ required for your own account.
 
 **Needs:** compute for rendering — the first real hosting cost.
 
+## Beyond the current scope — Strategy C
+
+The AI-native social network from [VISION.md](VISION.md): user-defined
+discovery feeds, creator identities followable independently of the person, and
+native publishing inside Tokino.
+
+**Deliberately not current scope** — see
+[DECISIONS.md D17](DECISIONS.md#d17-ship-strategy-b-alone-strategy-c-is-a-later-phase).
+Strategy B is the creation tool and stands on its own; Strategy C is the network
+beside it. Building B first also produces the content a network would need.
+
+Nothing is built for it now. The one thing kept open is that `Platform` is an
+enum with per-platform adapters, so a native destination is a case and an
+adapter rather than a rewrite.
+
 ## Before any public launch
 
 Not a milestone, but tracked:

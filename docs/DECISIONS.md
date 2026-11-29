@@ -340,3 +340,84 @@ time hosting is genuinely required, the same enrolment has unlocked it.
 - **Confirming the per-asset-pack size limit**, which Apple's public pages do
   not state. 137 MB across two packs against a 200 GB allowance is very
   probably fine, but it is an assumption until checked rather than a fact.
+
+---
+
+## D17. Ship Strategy B alone; Strategy C is a later phase
+
+**2026-11-29.** Decided by the user after [VISION.md](VISION.md) introduced a
+second product.
+
+Scope is **AI-assisted content creation** from a personal photo library,
+published to external platforms. The **AI-native social network** stays on the
+roadmap as a future phase.
+
+**There is no Strategy A** — it was a cloud photo storage utility concept and
+was dropped. The letters only run B and C.
+
+The reasoning, in the user's framing: Strategy B is "the CapCut of TikTok" while
+Strategy C is "TikTok itself". That precedent is encouraging rather than merely
+illustrative — CapCut became a substantial standalone business *and* fed the
+network beside it. A creation tool does not need a network to justify itself,
+and building it first produces the content a network would later require.
+
+**What this means in practice.** Build no native feed, recommendation engine or
+social graph now. But avoid choices that would make them expensive later, which
+mostly means not hardcoding the assumption that a post's only destination is an
+external platform — `Platform` is already an enum with per-platform adapters, so
+adding a native destination later is a case and an adapter rather than a
+rewrite.
+
+**One rename to adopt:** vision.md's **creator identity** is what the schema
+splits across `ContentStrategy` and `VoiceProfile`. Better name, reads better in
+the UI. Deferred to M4, when the identity model would otherwise be set in stone.
+
+---
+
+## D18. A hybrid model architecture, selected per job
+
+**2026-11-29.** Decided after the user asked what model the product needs, and
+whether it should be an API or the user's own subscription.
+
+Full reasoning and costs in [MODELS.md](MODELS.md). The decisions:
+
+**1. "The user's own subscribed model" is not available.** A ChatGPT Plus or
+Claude Pro subscription grants no API access — separate products, separate
+billing, unrelated credentials. Bring-your-own-key is possible but means asking
+someone to open and fund a developer account, not to connect a subscription they
+already hold.
+
+**2. There is no single model, because there is no single job.** Four jobs with
+different volumes and quality bars:
+
+| Job | Volume | Runs |
+|---|---|---|
+| Strategy interpretation | once per strategy | **on-device** — Apple Foundation Models, `@Generable` |
+| OCR of menus, signs, receipts | per candidate photo | **on-device** — Vision, 26 languages incl. ja and zh |
+| Fine-grained visual ID | a shortlist per experience | cloud, and only if OCR has not answered it |
+| Caption writing, EN and zh-Hans | ~13 posts/month | cloud — quality is visible to the audience |
+
+The useful consequence: **the two highest-volume jobs are free and on-device**,
+and the two needing real quality only touch a shortlist. Cost and privacy
+improve together rather than trading off.
+
+**3. OCR is the highest-leverage unglamorous component.** "Identify the
+restaurant" is mostly a text problem: the sign, the menu header or the receipt
+usually names the place. OCR plus GPS plus a Places lookup beats asking a vision
+model what it thinks a photo shows, on both accuracy and cost.
+
+**4. Hybrid behind the existing abstraction.** `LanguageModelProvider` and
+`ProviderSelector` already exist with the no-silent-mock rule; real providers are
+further conformers. Selection is per capability, not one global choice.
+
+**5. Who pays: BYOK now, our key later.** For the MVP there is one user, who is
+also the person for whom a key is least friction. Building the cloud provider to
+read its key from configuration makes the switch to our-key-plus-subscription a
+deployment change.
+
+**Honest limits.** The on-device model is small: supporting Simplified Chinese
+is not the same as writing idiomatic Xiaohongshu copy in it, and that is
+precisely where the cloud call earns its cost. Its 4,096-token context is tight
+once instructions, a library summary and an output schema are counted. And it
+needs an Apple-Intelligence-capable device, so a cloud fallback is required
+rather than optional.
