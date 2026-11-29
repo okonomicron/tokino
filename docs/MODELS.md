@@ -41,6 +41,69 @@ rather than trading off against each other.
 
 ---
 
+## Can Apple's on-device model do all four jobs?
+
+Asked 2026-11-29. **No.** Verified against Apple's own documentation rather than
+inferred:
+
+| Job | On-device verdict | Why |
+|---|---|---|
+| Strategy interpretation | ✅ **Good fit**, iOS 26 | The framework's own abstract says "language understanding, **structured output**, and tool calling". Apple names extraction as an intended use, and `@Generable` is built for exactly this. |
+| OCR | ✅ **Free, but not this model** | `SystemLanguageModel` is "the on-device **text** foundation model". OCR is Vision's job — also free and on-device, and from iOS 27 the model can call it as a tool. |
+| Fine-grained visual ID | ⚠️ **iOS 27 only, and partial** | `Attachment` and `ImageAttachmentContent` are **iOS 27.0**, so there is no image input at all on iOS 26. Even then, see the knowledge limit below. |
+| Caption writing | ⚠️ **Weakest fit, and Apple says so** | Apple states the model is "not built for world knowledge or advanced reasoning" and "not meant to act as a general world-knowledge chatbot". It is optimised for summarization, extraction and classification. |
+
+So roughly **one and a half of four on iOS 26**, and **two and a half on
+iOS 27** — with the two halves that matter most to the user's experience still
+wanting a cloud model.
+
+### The knowledge limit is the real constraint, not the modality
+
+This is the part worth understanding. On iOS 27 the model can *see* a photo. It
+still does not *know* things. It may well describe "orange roe and pale yellow
+lobes over rice"; naming those as ikura and uni, and knowing that a particular
+style is a Hokkaido speciality, is world knowledge the model does not have.
+
+Apple's own remedy is the right one and happens to be what this product already
+does: **pair the model with tool calling that supplies the facts.** The model
+does not need to know about regional seafood if OCR read the menu, GPS and
+Places identified the restaurant, and EXIF gave the date. It writes *from*
+established facts rather than recalling them — which is also exactly what the
+brief's §17.11 demands, since a model drawing on its own recall is a model that
+can fabricate.
+
+That genuinely improves the outlook for caption writing. What it does not fix is
+prose quality: a roughly 3B-parameter model writing engaging, voice-matched,
+idiomatic Xiaohongshu copy in Chinese is a stretch independent of how well
+grounded it is. Apple's own positioning points away from it.
+
+### Two iOS 27 additions worth noting
+
+- **A `LanguageModel` protocol**, letting a Foundation Models session be backed
+  by a third-party model. Apple's framework becomes the abstraction layer, so
+  the same guided-generation code can target on-device or cloud. That reduces
+  our integration surface, though `LanguageModelProvider` still earns its place
+  by keeping the contract testable on Linux.
+- **Vision-based tools the model can call directly** for text and barcodes, so
+  the OCR step can be a tool invocation rather than a separate pipeline stage.
+
+### Deployment target: stay on iOS 26, gate the rest
+
+Keep the floor at **iOS 26** and put iOS 27 features behind
+`if #available(iOS 27, *)`.
+
+The reasoning: Apple Intelligence already requires capable hardware
+(iPhone 15 Pro and newer), so a cloud fallback is **required rather than
+optional** whatever the OS floor. Given that path must exist anyway, raising the
+floor to iOS 27 buys on-device vision for some users at the cost of excluding
+others, and adds nothing we could not already reach through the cloud.
+
+**One practical verification gap, stated rather than discovered later:** the
+GitHub macOS runner currently carries iOS 18.5, 18.6, 26.0, 26.1 and 26.2
+simulators — **no iOS 27**. So iOS 27-only code paths cannot be tested in CI
+today. Anything gated on 27 is unverified until the runner image catches up or a
+real device is available.
+
 ## What Apple now gives us for free
 
 Two on-device capabilities materially change the economics, both available
@@ -173,6 +236,12 @@ real invoice, and the on-device figures depend on device capability.
   with `tokenCount(for:)`.
 - **Which devices qualify** for Apple Intelligence, and therefore how often the
   cloud fallback is the real path.
-- **iOS 27 adds image input to Foundation Models** and a 32k-context server
-  model with reasoning. If on-device vision lands, the fine-grained visual ID
-  line could go to zero too. Worth revisiting rather than designing around now.
+- **Whether a trained adapter closes the caption-quality gap.** Apple supports
+  LoRA adapter training for the on-device model. If prose quality is the only
+  thing standing between us and a free caption path, an adapter trained on
+  approved examples is worth measuring — and the product already stores approved
+  captions as a preference signal.
+- **The iOS 27 server model.** Apple added a Private Cloud Compute foundation
+  model with a 32k context and reasoning. If it is reachable from third-party
+  apps on acceptable terms, it could cover the two cloud jobs at no API cost.
+  Not yet investigated.
