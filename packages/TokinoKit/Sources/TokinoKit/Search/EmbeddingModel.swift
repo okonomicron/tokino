@@ -3,10 +3,11 @@ import Foundation
 /// Describes an embedding model: what it produces, what it needs, and how to
 /// verify the file you downloaded is the file we converted.
 ///
-/// The weights are deliberately not bundled in the app. They are converted by
-/// `tools/convert-openclip.py`, published as a release asset, and fetched during
-/// onboarding. So a descriptor has to carry enough to download and verify them
-/// without trusting the server.
+/// The weights are deliberately not bundled in the app — at 137 MB they would
+/// dominate the binary and be re-shipped unchanged on every update. They are
+/// converted by `tools/convert-openclip.py` and fetched during onboarding from
+/// Apple-hosted Background Assets. So a descriptor has to carry enough to
+/// download and verify them without trusting the server.
 public struct EmbeddingModelDescriptor: Sendable, Hashable, Codable {
     /// Written into every `PhotoEmbedding.modelIdentifier`, so changing it
     /// triggers a re-index of anything on the old model. Treat it as a version:

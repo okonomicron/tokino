@@ -72,9 +72,10 @@ rules that could be tested on Linux instead.
   Free, private, and the reason indexing a 20,000-photo library costs nothing.
   MobileCLIP would have been the obvious choice and is licensed for research
   only; see [DECISIONS.md D14](DECISIONS.md#d14-openclip-vit-b32-instead-of-mobileclip-on-licence-grounds).
-  The weights are not bundled: they are converted by `tools/convert-openclip.py`,
-  published as a release asset, and fetched during onboarding with their
-  SHA-256 verified. 137 MB for both towers.
+  The weights are not bundled: they are converted by `tools/convert-openclip.py`
+  and fetched during onboarding with their SHA-256 verified. 137 MB for both
+  towers, served by **Apple-hosted Background Assets** — see
+  [DECISIONS.md D16](DECISIONS.md#d16-apple-hosted-background-assets-for-the-model-download).
 - **Keeps a local vector index** in SQLite for instant offline search, in
   addition to syncing vectors to Postgres for backend use.
 - **Scans with `BGContinuedProcessingTask`** (iOS 26): the user starts a scan,

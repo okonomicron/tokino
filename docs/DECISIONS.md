@@ -273,7 +273,7 @@ published**, not from any re-run of the conversion. So the release flow is:
 
 1. Run the `model-parity` workflow and confirm it passes.
 2. Download its `openclip-coreml` artifact.
-3. Publish those exact files as a release asset.
+3. Upload those exact files as Apple-hosted asset packs (see D16).
 4. Copy that artifact's checksums into the descriptor.
 
 The parity workflow therefore *reports* a checksum mismatch rather than failing
@@ -281,3 +281,62 @@ on one, and the app verifies the download against whatever the descriptor says.
 
 An alternative would be to disable palettization for reproducibility, at the
 cost of roughly doubling the download to about 300 MB. Not worth it.
+
+---
+
+## D16. Apple-hosted Background Assets for the model download
+
+**2026-11-29.** Decided: the two Core ML towers (137 MB total) are delivered by
+**Apple-hosted Managed Background Assets**, not by a file we host.
+
+This corrects an earlier plan to publish them as a GitHub release asset. That
+would have worked, but it was chosen without checking whether Apple hosts
+downloadable assets. It does, and the native route is better on every axis that
+matters here.
+
+From Apple's App Store "What's New", verbatim:
+
+> "Self-host your asset packs, or let Apple host downloadable assets for your
+> apps and games **on TestFlight and the App Store**. Apple Developer Program
+> membership includes **200 GB of Apple-Hosted Background Assets per app or
+> game**."
+
+Why this rather than the alternatives:
+
+- **It works on TestFlight**, not only App Store releases. That is exactly the
+  M3 delivery path, so there is no interim arrangement to build and then throw
+  away.
+- **It needs iOS 26 or later**, and this app targets iOS 26 only. There is no
+  fallback path to write or maintain.
+- **200 GB is included** with the membership we already need for TestFlight, so
+  there is no second account, no second bill, and no third-party dependency in
+  the first-run path.
+- **No credentials to manage.** A self-hosted bucket would mean either a public
+  URL or keys in the client; Apple's route has neither.
+
+**On-Demand Resources was the obvious predecessor and must not be used.** It is
+deprecated from iOS 27 per the same Apple page. Building on it would mean
+migrating almost immediately.
+
+### What this changes, and what it does not
+
+`ModelInstaller` is unaffected. It owns only planning and verification — what is
+missing, the expected size, the SHA-256 — and `downloadURL(for:baseURL:)` is its
+single transport assumption. Swapping a plain URL download for a Background
+Assets downloader replaces that one function, not the verification around it,
+which is why the install contract stays testable on Linux.
+
+### Timing
+
+**Nothing is needed before Apple enrolment, and nothing is needed from the
+user.** The app cannot run on a device until then; before that it runs only in a
+CI simulator, where the search test reads the model from the filesystem. By the
+time hosting is genuinely required, the same enrolment has unlocked it.
+
+### Deferred to M3
+
+- A Background Assets downloader extension target.
+- Asset-pack configuration and upload in App Store Connect.
+- **Confirming the per-asset-pack size limit**, which Apple's public pages do
+  not state. 137 MB across two packs against a 200 GB allowance is very
+  probably fine, but it is an assumption until checked rather than a fact.

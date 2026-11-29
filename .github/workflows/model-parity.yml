@@ -120,8 +120,11 @@ jobs:
             --reference packages/TokinoKit/Tests/TokinoKitTests/Fixtures/model-reference-vectors.json
 
       - name: Upload the converted models
-        # So a verified conversion can be published as a release asset without
-        # re-running this, and so a failure can be inspected locally.
+        # So a verified conversion can be uploaded as an Apple-hosted asset
+        # pack without re-running this — which matters because k-means is not
+        # bit-reproducible, so the published files must be these exact ones
+        # (see docs/DECISIONS.md D15) — and so a failure can be inspected
+        # locally.
         uses: actions/upload-artifact@v4
         with:
           name: openclip-coreml
