@@ -1,10 +1,15 @@
-# Tokino (ときの)
+# Tokino (時の)
 
 An AI-powered personal content strategist for iPhone. It turns your existing
 photo library into an ongoing social media content strategy, driven by what you
 describe in your own words.
 
 > Your memories. Your stories. Your voice. Automatically.
+
+**時** means time and **の** is the particle *of*, so 時の reads "of time". It is
+deliberately an unfinished phrase — a Japanese speaker expects a noun after it —
+left open for the user to complete with their own memories. **Tokino** is used
+for the app name, website and anything international; **時の** is the mark.
 
 **Status: Milestone 1 — foundation.** The domain logic, database schema and
 backend skeleton are built and tested. The iOS app is a structural placeholder;
@@ -51,6 +56,8 @@ See [docs/IOS_BUILD.md](docs/IOS_BUILD.md) for what needs a Mac and what does no
 
 ## Documentation
 
+- [Executive vision](docs/VISION.md) — where the product is going
+- [Clarifications](docs/CLARIFICATIONS.md) — amendments that supersede the brief
 - [Product requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md) — including the privacy boundary
 - [Data model](docs/DATA_MODEL.md)

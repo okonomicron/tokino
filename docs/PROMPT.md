@@ -1,5 +1,17 @@
 # Tokino (ときの) — AI-Powered Personal Content Strategist
 
+> **This is the original brief, kept unedited as the historical record.**
+> Two things have since changed and are **not** reflected below:
+>
+> - The name is now written **時の**, not ときの (§17.1 superseded).
+> - A content strategy is not a search query — see C2 for what retrieval
+>   actually has to do.
+>
+> Amendments live in [CLARIFICATIONS.md](CLARIFICATIONS.md), which takes
+> precedence where the two disagree. The wider product vision, which extends
+> beyond this brief, is [VISION.md](VISION.md).
+
+
 ## Your Role
 
 You are my **co-founder-level product strategist, senior iOS engineer, AI architect, and technical lead**.

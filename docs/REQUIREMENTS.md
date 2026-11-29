@@ -4,6 +4,10 @@ Condensed from [PROMPT.md](PROMPT.md), which remains the authoritative brief.
 This page records how each requirement is being met, and where one has been
 interpreted or constrained.
 
+> Superseded in places by [CLARIFICATIONS.md](CLARIFICATIONS.md): the name is
+> written 時の, and retrieval is one stage of a strategy pipeline rather than a
+> search feature. [VISION.md](VISION.md) extends the product beyond this brief.
+
 ## The proposition
 
 Tokino turns a user's existing photo library into an ongoing social media
@@ -26,7 +30,8 @@ specifically to catch topic-shaped hardcoding.
 | Photo library scan, resumable | Logic done, UI in M2 | `ScanPlanner`, `ScanCheckpoint` |
 | Incremental scanning, no rescans | Logic done and tested | deletion detection, dedupe, model upgrades |
 | Semantic index, reused across strategies | M2a | on-device OpenCLIP ViT-B/32 (MIT); index once |
-| Natural-language photo search | M2a | local vector search; own CLIP tokenizer |
+| Semantic retrieval (recall stage) | M2a | local vector search; own CLIP tokenizer |
+| Strategy prompt → pillars → queries → grounded content | M3–M5 | the real path from prompt to post; see [C2](CLARIFICATIONS.md#c2-a-content-strategy-is-not-a-search-query) |
 | Experience reconstruction | M3 | `Experience`, grouping signals |
 | Place matching with confidence | M3 | `PlaceMatch`; never asserts an unverified venue |
 | Prompt-driven strategies | M4 | `ContentStrategy` keeps the prompt verbatim |

@@ -99,9 +99,34 @@ Schema, indexes and RLS in `supabase/migrations/`. `pgvector` holds the
 embeddings. `pg_cron` plus `pg_net` will drive the publishing scheduler from
 inside the database — durable, free, and independent of the app.
 
-## Search, and why the tokenizer is in TokinoKit
+## Retrieval is one stage, not the feature
 
-Natural-language search needs CLIP's text tower, and the tower only takes token
+A correction worth stating plainly, because the first write-ups of Milestone 2a
+got the emphasis wrong. The user does not type a search query — they describe a
+strategy, a paragraph containing retrieval criteria, editorial direction,
+grounding requirements, formats, languages, tone and a schedule.
+
+CLIP cannot take that. Its text tower has a **77-token limit**, so a strategy
+paragraph physically cannot be one embedding; decomposition is forced rather
+than chosen. It also has no world knowledge, cannot usefully read a menu or a
+shopfront sign, and has no notion of place, date or event.
+
+So **CLIP's job is recall, not understanding.** It narrows twenty thousand
+photos to a few hundred candidates cheaply and privately. A language model
+decomposes the strategy into pillars with *several* short queries each; the
+retrieved candidates are filtered on date, place and album; grouped into
+experiences; grounded with OCR, GPS, Places and a selective cloud vision call on
+a shortlist; and only then turned into content. Each stage narrows the set,
+which is what keeps the expensive layers off the library.
+
+The full pipeline is in
+[CLARIFICATIONS.md C2](CLARIFICATIONS.md#c2-a-content-strategy-is-not-a-search-query).
+A search box is a browsing and debugging affordance; the path from prompt to
+post runs through M3 to M5.
+
+## Why the tokenizer is in TokinoKit
+
+Retrieval needs CLIP's text tower, and the tower only takes token
 IDs. Apple ships no text-to-image search API and no CLIP tokenizer, so the
 tokenizer is ours to write — a byte-level BPE implementation with CLIP's exact
 text cleaning.
